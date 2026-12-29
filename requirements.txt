@@ -1,0 +1,18 @@
+
+# Environment configuration
+python-dotenv
+
+# Groq API
+groq
+
+# Data validation
+pydantic
+
+# HTTP requests
+httpx
+
+# Web research
+ddgs
+
+# Testing
+pytest
