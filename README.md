@@ -1,249 +1,139 @@
 # Universal Domain-Specific AI Agent
 
-An AI-powered research and technical intelligence agent designed to answer domain-specific questions, search the web, execute calculations, preserve conversation sessions, and enforce governance and spending limits.
+An interactive AI research assistant for AI and technical topics. It can search the web, calculate values, save conversation sessions, and apply tool governance and estimated cost limits.
 
-## Project Overview
+## Contents
 
-This project implements a domain-specific AI agent focused on Artificial Intelligence and technical research. It uses Groq as its current LLM provider and follows a modular architecture that separates the provider, agent, tools, sessions, governance, and spend controls.
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [How to use](#how-to-use)
+- [Project structure](#project-structure)
+- [Reports and tests](#reports-and-tests)
+- [Documentation](#documentation)
+- [Implementation status](#implementation-status)
 
 ## Features
 
-- **AI-powered research:** Answers questions about AI, ML, LLMs, AI agents, and related technologies.
-- **Web search:** Retrieves relevant information using DuckDuckGo.
-- **Calculator tool:** Executes mathematical expressions safely.
-- **Tool governance:** Restricts providers, models, and tools using allow-lists.
-- **Session persistence:** Saves and restores conversation history across application restarts.
-- **Spend controls:** Enforces configurable per-run and per-session cost limits.
-- **Usage tracking:** Tracks input tokens, output tokens, and estimated API costs.
-- **Audit logging:** Records tool execution attempts and results.
-- **Reusable research skill:** Provides a reusable technical research capability.
-- **Automated tests:** Includes tests for governance, sessions, spend controls, audit reports, and recovery.
+| Capability | Description |
+|---|---|
+| Research | Uses the Groq API to answer technical questions. |
+| Web search | Retrieves information through DuckDuckGo. |
+| Calculator | Evaluates mathematical expressions safely. |
+| Sessions | Saves and restores conversation history and usage. |
+| Governance | Restricts providers, models, and tools to approved lists. |
+| Spend controls | Enforces estimated per-run and per-session cost limits. |
+| Audit and usage | Records tool activity and generates usage reports. |
 
-## Technology Stack
+## Quick start
+
+### Requirements
 
 - Python 3.12
-- Groq API
-- `openai/gpt-oss-20b`
-- DuckDuckGo Search (`ddgs`)
-- Pydantic
-- python-dotenv
-- Pytest
+- A Groq API key
 
-## Architecture
-
-```text
-Universal Domain-Specific AI Agent
-│
-├── agent/
-│   ├── core.py
-│   └── prompts.py
-│
-├── providers/
-│   ├── base.py
-│   ├── groq_provider.py
-│   └── factory.py
-│
-├── tools/
-│   ├── calculator.py
-│   ├── web_search.py
-│   └── registry.py
-│
-├── skills/
-│   └── research_skill/
-│       ├── skill.py
-│       └── SKILL.md
-│
-├── sessions/
-├── governance/
-├── spend_controls/
-├── metrics/
-├── reports/
-├── docs/
-├── tests/
-│
-├── config.py
-├── main.py
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
-## Installation and Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/HarishRajavarapu/universal-domain-agent.git
-cd universal-domain-agent
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv venv
-```
-
-Activate it on Windows PowerShell:
+### Install
 
 ```powershell
+git clone https://github.com/HarishRajavarapu/universal-domain-agent.git
+cd universal-domain-agent
+python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```bash
 pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-### 4. Configure environment variables
+Edit `.env` and set `GROQ_API_KEY` to your key. Get a key from the [Groq Console](https://console.groq.com/).
 
-Create a `.env` file in the project root using `.env.example` as a template.
+Start the agent:
 
-Configure your Groq API key and model:
-
-```env
-AI_PROVIDER=groq
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=openai/gpt-oss-20b
-
-MAX_TOKENS=2000
-MAX_TOOL_CALLS=5
-TEMPERATURE=0.3
-
-MAX_COST_PER_RUN=0.01
-MAX_COST_PER_SESSION=0.05
-
-SESSION_STORAGE=sessions
-```
-
-Obtain an API key from the Groq developer console:
-
-https://console.groq.com/
-
-**Never commit your `.env` file or expose your API key.**
-
-### 5. Run the agent
-
-```bash
+```powershell
 python main.py
 ```
 
-## Available Tools
+## Configuration
 
-| Tool | Description |
+The application loads settings from `.env`. The defaults below match `.env.example`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `AI_PROVIDER` | `groq` | Provider selection. |
+| `GROQ_API_KEY` | (required) | API key for Groq. |
+| `GROQ_MODEL` | `openai/gpt-oss-20b` | Model used by the provider. |
+| `MAX_TOKENS` | `2000` | Maximum response tokens. |
+| `MAX_TOOL_CALLS` | `5` | Maximum tool calls per request. |
+| `TEMPERATURE` | `0.3` | Response variability. |
+| `MAX_COST_PER_RUN` | `0.01` | Estimated run-cost limit in USD. |
+| `MAX_COST_PER_SESSION` | `0.05` | Estimated session-cost limit in USD. |
+| `SESSION_STORAGE` | `sessions` | Directory used for session data. |
+
+Keep `.env` private; it contains credentials and should not be committed.
+
+## How to use
+
+On startup, choose an existing session ID to continue or press Enter to create a new session. Enter a question at the prompt. Type `exit` or `quit` to finish; the session is saved.
+
+Available tools:
+
+| Tool | Use |
 |---|---|
-| `web_search` | Searches the web for technical information. |
-| `calculate` | Evaluates mathematical expressions safely. |
+| `web_search` | Search the web for technical information. |
+| `calculate` | Perform a mathematical calculation. |
 
-The tool registry checks tool permissions before execution and records audit events.
-
-## Example Queries
-
-**Research query**
+Example prompts:
 
 ```text
-Research recent developments in AI agents.
-Summarize three important findings with sources.
+Research recent developments in AI agents and summarize three findings with sources.
 ```
-
-**Calculator query**
 
 ```text
-Use the calculate tool to evaluate:
-(2400 * 15) / 100
+Use the calculate tool to evaluate (2400 * 15) / 100.
 ```
 
-**Session query**
+## Project structure
 
-```text
-What did I ask you in our previous conversation?
-```
+| Directory or file | Purpose |
+|---|---|
+| `agent/` | Agent orchestration and prompts. |
+| `providers/` | AI provider interface and implementations. |
+| `tools/` | Calculator, web search, and tool registry. |
+| `skills/` | Reusable research skill. |
+| `sessions/` | Persisted conversation sessions. |
+| `governance/` | Provider, model, and tool policies. |
+| `spend_controls/` | Budget checks and cost tracking. |
+| `metrics/` | Usage reporting. |
+| `reports/` | Audit and usage reports. |
+| `tests/` | Automated test suite. |
+| `docs/` | Architecture and feature documentation. |
 
-## Governance and Security
+## Reports and tests
 
-The governance module maintains approved provider, model, and tool lists.
+Usage and cost figures are estimates based on configured pricing assumptions, not official billing records. Verify provider pricing before relying on them.
 
-Current approved configuration:
-
-- Provider: Groq
-- Model: `openai/gpt-oss-20b`
-- Tools: `web_search`, `calculate`
-
-Unapproved providers, models, and tools are rejected.
-
-## Session Management
-
-The session manager stores conversation history and accumulated usage information in JSON files.
-
-It supports:
-- Creating and saving sessions.
-- Restoring previous conversations.
-- Restoring accumulated token and cost usage.
-- Listing available sessions.
-- Resetting conversation history and usage.
-
-## Spend Controls and Metrics
-
-The spend-control module tracks estimated API costs using configurable token pricing assumptions.
-
-It supports:
-- Maximum estimated cost per run.
-- Maximum estimated cost per session.
-- Token usage tracking.
-- Usage report generation.
-- Persistent session usage.
-
-**Note:** Cost reports are estimates based on configured pricing assumptions, not official billing records. Verify current provider pricing before relying on the estimates.
-
-## Audit and Usage Reports
-
-Generated reports are stored locally:
+Generated reports include:
 
 - `reports/audit_log.json`
 - `reports/latest_audit_report.json`
 - `reports/latest_usage_report.json`
 
-These files are generated during execution and are excluded from Git.
+Run the test suite with:
 
-## Running Tests
-
-Run the complete test suite:
-
-```bash
+```powershell
 python -m pytest -v
 ```
 
-The current test suite contains 17 automated tests covering governance, session persistence, spend controls, audit reporting, usage reporting, and agent error recovery.
-
 ## Documentation
 
-Additional project documentation is available in `docs/`:
+- [Architecture](docs/architecture.md)
+- [Governance](docs/governance.md)
+- [Sample queries](docs/sample_queries.md)
+- [Session design](docs/session_design.md)
+- [Spend controls](docs/spend_controls.md)
+- [Research skill](skills/research_skill/SKILL.md)
 
-- `architecture.md`
-- `governance.md`
-- `sample_queries.md`
-- `session_design.md`
-- `spend_controls.md`
+## Implementation status
 
-Reusable research skill documentation:
-
-- `skills/research_skill/SKILL.md`
-
-## Current Implementation Status and SDK Limitation
-
-The current working implementation uses the Groq API through a modular provider interface.
-
-The original assignment specifies the official Anthropic Claude Agent SDK for Python. The current Groq implementation does **not** satisfy that specific SDK requirement. An Anthropic provider adapter, official SDK integration, and SDK-specific hooks/callbacks still need to be implemented and tested when Anthropic API access is available.
-
-This repository documents the current implementation transparently rather than claiming unsupported Claude SDK compliance.
-
-## Future Improvements
-
-- Implement the official Claude Agent SDK provider.
-- Add SDK-based tool lifecycle hooks and callbacks.
-- Expand the research skill with additional capabilities.
-- Improve source verification and research quality.
-- Add more domain-specific tools.
+The working provider is Groq. Claude settings exist, but the Claude provider and official Anthropic Claude Agent SDK integration are not implemented. Do not treat this project as satisfying requirements that specifically require that SDK.
 
 ## License
 
