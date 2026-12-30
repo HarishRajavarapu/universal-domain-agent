@@ -1,24 +1,28 @@
-# Spend Controls and Cost Monitoring
+﻿# Spend Controls and Cost Monitoring
 
 ## 1. Overview
 
-The agent includes spending controls to monitor estimated API costs and prevent excessive usage.
+Universal Domain Agent includes spending controls to monitor estimated API costs and reduce excessive usage.
+
+The implementation uses a CostTracker and BudgetGuard.
 
 ## 2. Token Tracking
 
 The CostTracker records:
 
-- Input tokens
-- Output tokens
-- Total tokens
-- Estimated API cost
+- Input tokens.
+- Output tokens.
+- Total tokens.
+- Estimated API cost.
+
+Usage information is restored from saved session data when an existing session is reopened.
 
 ## 3. Cost Calculation
 
 The current illustrative pricing configuration is:
 
-- Input: $0.10 per million tokens
-- Output: $0.50 per million tokens
+- Input: $0.10 per million tokens.
+- Output: $0.50 per million tokens.
 
 Formula:
 
@@ -28,18 +32,26 @@ Output Cost = (Output Tokens / 1,000,000) × Output Rate
 
 Total Cost = Input Cost + Output Cost
 
-These rates are example configuration values and must be verified against current Groq pricing before reporting actual expenditure.
+These are example configuration values. They must be verified against current Groq pricing before reporting actual expenditure.
 
 ## 4. Budget Limits
 
 The current configuration defines:
 
-- Maximum cost per run: $0.01
-- Maximum cost per session: $0.05
+- Maximum cost per run: $0.01.
+- Maximum cost per session: $0.05.
+
+These values can be configured through environment settings.
 
 ## 5. Budget Validation
 
-The BudgetGuard checks whether estimated costs exceed configured limits.
+The BudgetGuard performs budget checks at multiple stages:
+
+1. Checks the existing session budget before processing a request.
+2. Estimates the potential cost of a provider request.
+3. Checks the estimated request cost against configured limits before sending the request.
+4. Records token usage after provider execution.
+5. Checks the calculated run and session costs against the configured limits.
 
 If a limit is reached, the agent raises a `PermissionError`.
 
@@ -51,8 +63,22 @@ Usage reports are generated in:
 
 They contain token counts and estimated costs.
 
-## 7. Current Limitations
+## 7. Persistence
 
-Session cost totals are currently maintained in memory and are not persisted across application restarts.
+The CostTracker maintains usage totals during execution.
 
-The current implementation checks actual estimated cost after model requests, so it does not guarantee that an API request will be prevented before exceeding its budget.
+The agent saves usage information with the session and restores it when the same session is reopened.
+
+## 8. Limitations and Future Improvements
+
+Cost calculations are estimates based on configured pricing assumptions. They are not guaranteed provider billing limits.
+
+A provider request may incur charges even if the post-request budget check subsequently rejects the run.
+
+Recommended improvements include:
+
+- Verify pricing against the provider's current rates.
+- Reconcile estimated costs with actual billing information.
+- Add alerts when spending approaches configured limits.
+- Monitor cumulative usage across sessions.
+- Add stronger controls for concurrent requests.
